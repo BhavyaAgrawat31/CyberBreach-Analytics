@@ -2,168 +2,358 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Breach Leaderboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breach Ranking — CyberBreach Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    .leaderboard-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-    .leaderboard-table th {
-      text-align: left;
-      padding: 12px 16px;
-      color: #666;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-bottom: 1px solid #222;
-    }
-    .leaderboard-table td {
-      padding: 14px 16px;
-      border-bottom: 1px solid #1a1a2e;
-      font-size: 14px;
-      color: #ccc;
-    }
-    .leaderboard-table tr:hover td { background: #1a1a2e; }
-    .rank-cell { font-size: 20px; text-align: center; }
-    .company-name { font-weight: 600; color: #fff; font-size: 15px; }
-    .records-cell {
-      font-weight: 700;
-      font-size: 15px;
-      color: #dc143c;
-    }
-    .bar-cell { width: 200px; }
-    .mini-bar {
-      background: #1e1e2e;
-      border-radius: 4px;
-      height: 8px;
-      overflow: hidden;
-    }
-    .mini-bar-fill {
-      height: 100%;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #dc143c, #ff4466);
-      transition: width 1s ease;
-    }
-    .top1 td { background: #1a0808 !important; }
-    .top2 td { background: #111118 !important; }
-    .top3 td { background: #0d0d15 !important; }
-    .summary-box {
+    .podium-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }
-    .summary-card {
-      background: #12121a;
-      border: 1px solid #222;
-      border-radius: 10px;
-      padding: 16px 20px;
+    .podium-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform var(--transition), border-color var(--transition);
     }
-    .summary-card .s-label {
+    .podium-card:hover {
+      transform: translateY(-2px);
+    }
+    .podium-card.rank-1 {
+      border-color: var(--danger-border);
+      background: linear-gradient(160deg, rgba(255, 83, 100, 0.1), var(--bg-card) 60%);
+    }
+    .podium-card.rank-2 {
+      border-color: var(--warning-border);
+      background: linear-gradient(160deg, rgba(255, 184, 77, 0.08), var(--bg-card) 60%);
+    }
+    .podium-card.rank-3 {
+      border-color: var(--accent-cyan-border);
+      background: linear-gradient(160deg, rgba(0, 212, 255, 0.08), var(--bg-card) 60%);
+    }
+    .podium-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .podium-rank {
+      font-family: var(--font-mono);
       font-size: 12px;
-      color: #666;
-      margin-bottom: 6px;
-    }
-    .summary-card .s-value {
-      font-size: 20px;
       font-weight: 700;
-      color: #fff;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
     }
-    .industry-tag {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 10px;
-      background: #1e1e2e;
-      color: #888;
-      border: 1px solid #333;
+    .rank-1 .podium-rank { color: var(--danger); border-color: var(--danger-border); }
+    .rank-2 .podium-rank { color: var(--warning); border-color: var(--warning-border); }
+    .rank-3 .podium-rank { color: var(--accent-cyan); border-color: var(--accent-cyan-border); }
+    .podium-entity {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+    .podium-records {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .podium-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .scale-cell {
+      width: 150px;
+    }
+    .rank-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .row-top1 .rank-num { color: var(--danger); }
+    .row-top2 .rank-num { color: var(--warning); }
+    .row-top3 .rank-num { color: var(--accent-cyan); }
+    @media (max-width: 900px) {
+      .podium-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
 
-<nav>
-  <span class="logo">🔐 CyberBreach Analytics</span>
-  <a href="index.html"class="active">Overview</a>
-  <a href="trends.html"class="active">Trends</a>
-  <a href="predict.html"class="active">Predict Severity</a>
-  <a href="search.html"class="active">🔍 Search</a>
-  <a href="compare.html"class="active">⚖️ Compare</a>
-  <a href="leaderboard.html"class="active">🏆 Breach Ranking</a>
-</nav>
+  <div id="navbar-root"></div>
 
-<div class="container">
-  <h1>🏆 Biggest Breaches Ever</h1>
-  <p class="subtitle">Top 10 largest data breaches ranked by records leaked</p>
-
-  <div class="summary-box" id="summary"></div>
-
-  <div class="card">
-    <table class="leaderboard-table" id="table">
-      <thead>
-        <tr>
-          <th style="width:60px">Rank</th>
-          <th>Company</th>
-          <th>Year</th>
-          <th>Industry</th>
-          <th>Attack</th>
-          <th>Records Leaked</th>
-          <th>Scale</th>
-        </tr>
-      </thead>
-      <tbody id="table-body"></tbody>
-    </table>
-  </div>
-</div>
-
-<script>
-const API = "https://cyberbreach-analytics.onrender.com";
-
-async function loadLeaderboard() {
-  const res  = await fetch(`${API}/leaderboard`);
-  const data = await res.json();
-  const lb   = data.leaderboard;
-
-  const maxRecords = lb[0].Records;
-
-  // Summary cards
-  document.getElementById("summary").innerHTML = `
-    <div class="summary-card">
-      <div class="s-label">Biggest Breach Ever</div>
-      <div class="s-value">${lb[0].Entity}</div>
+  <main class="container">
+    <div class="page-header fade-up">
+      <div>
+        <div class="eyebrow">Severity Leaderboard</div>
+        <h1 class="page-title">Breach Ranking</h1>
+        <p class="page-subtitle">Top 10 largest verified data compromises ranked by total exposed records, severity, and attack vector.</p>
+      </div>
+      <div class="page-meta-chip">
+        <span class="status-dot"></span>
+        <span>TOP 10 CRITICAL INCIDENTS</span>
+      </div>
     </div>
-    <div class="summary-card">
-      <div class="s-label">Most Records in One Breach</div>
-      <div class="s-value">${(lb[0].Records/1e9).toFixed(1)}B</div>
-    </div>
-    <div class="summary-card">
-      <div class="s-label">Top 10 Combined Records</div>
-      <div class="s-value">${(data.total_records_top10/1e9).toFixed(1)}B</div>
-    </div>
-  `;
 
-  // Table rows
-  document.getElementById("table-body").innerHTML = lb.map((b, i) => `
-    <tr class="${i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : ''}">
-      <td class="rank-cell">${b.medal}</td>
-      <td>
-        <div class="company-name">${b.Entity}</div>
-      </td>
-      <td>${b.Year}</td>
-      <td><span class="industry-tag">${b.Industry}</span></td>
-      <td>${b.Method}</td>
-      <td class="records-cell">${Number(b.Records).toLocaleString()}</td>
-      <td class="bar-cell">
-        <div class="mini-bar">
-          <div class="mini-bar-fill" style="width:${b.Records/maxRecords*100}%"></div>
+    <div id="leaderboard-error"></div>
+
+    <!-- Summary KPI Strip -->
+    <section class="kpi-grid kpi-grid-3" id="summary-kpis">
+      <div class="kpi-card"><div class="skeleton" style="height:82px;"></div></div>
+      <div class="kpi-card"><div class="skeleton" style="height:82px;"></div></div>
+      <div class="kpi-card"><div class="skeleton" style="height:82px;"></div></div>
+    </section>
+
+    <!-- Top 3 Podium -->
+    <section class="podium-grid" id="podium-grid"></section>
+
+    <!-- Filter & Sort Controls -->
+    <section class="filter-bar fade-up">
+      <div class="field-group">
+        <label class="field-label" for="lb-filter-industry">Filter Industry</label>
+        <select class="select" id="lb-filter-industry">
+          <option value="All">All Industries</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="lb-filter-method">Filter Attack Method</label>
+        <select class="select" id="lb-filter-method">
+          <option value="All">All Methods</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="lb-sort">Sort Leaderboard</label>
+        <select class="select" id="lb-sort">
+          <option value="rank-asc">Rank (1 &rarr; 10)</option>
+          <option value="records-asc">Records (Low &rarr; High)</option>
+          <option value="year-desc">Year (Newest First)</option>
+          <option value="year-asc">Year (Oldest First)</option>
+          <option value="entity-asc">Organization (A &rarr; Z)</option>
+        </select>
+      </div>
+      <div>
+        <button class="btn btn-ghost" type="button" id="lb-reset-btn">Reset</button>
+      </div>
+    </section>
+
+    <!-- Ranked Table -->
+    <section class="card fade-up">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Ranked Compromise Registry</h2>
+          <p class="card-subtitle" id="table-count-sub">Showing top ranked compromises</p>
         </div>
-      </td>
-    </tr>
-  `).join("");
-}
+      </div>
+      <div class="table-wrap" id="leaderboard-table-wrap">
+        <div class="skeleton" style="height:300px;"></div>
+      </div>
+    </section>
+  </main>
 
-loadLeaderboard();
-</script>
+  <div id="footer-root"></div>
+
+  <script src="components.js"></script>
+  <script>
+    CB.renderNav("leaderboard");
+    CB.renderFooter();
+
+    let leaderboardData = [];
+    let maxTopRecords = 1;
+
+    const indSel = document.getElementById("lb-filter-industry");
+    const metSel = document.getElementById("lb-filter-method");
+    const sortSel = document.getElementById("lb-sort");
+
+    async function loadLeaderboard() {
+      const errBox = document.getElementById("leaderboard-error");
+      errBox.innerHTML = "";
+
+      try {
+        const data = await CB.apiFetch("/leaderboard");
+        leaderboardData = data.leaderboard || [];
+        maxTopRecords = leaderboardData[0]?.Records || 1;
+
+        // Populate filters from actual returned entries
+        const industries = [...new Set(leaderboardData.map((b) => b.Industry))].sort();
+        const methods = [...new Set(leaderboardData.map((b) => b.Method))].sort();
+
+        indSel.innerHTML = `<option value="All">All Industries</option>` +
+          industries.map((i) => `<option value="${CB.escapeHtml(i)}">${CB.escapeHtml(i)}</option>`).join("");
+        metSel.innerHTML = `<option value="All">All Methods</option>` +
+          methods.map((m) => `<option value="${CB.escapeHtml(m)}">${CB.escapeHtml(m)}</option>`).join("");
+
+        // Summary KPIs
+        const top = leaderboardData[0];
+        document.getElementById("summary-kpis").innerHTML = `
+          <div class="kpi-card fade-up">
+            <div class="kpi-top">
+              <span class="kpi-label">Biggest Breach Ever</span>
+              <span class="kpi-icon" style="color:var(--danger);">${CB.ICONS.leaderboard}</span>
+            </div>
+            <div class="kpi-value" style="font-size:clamp(22px,2.2vw,28px);">${CB.escapeHtml(top.Entity)}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-meta danger">${CB.escapeHtml(top.Year)} &middot; ${CB.escapeHtml(top.Industry)}</span>
+            </div>
+          </div>
+
+          <div class="kpi-card fade-up" style="animation-delay:0.05s;">
+            <div class="kpi-top">
+              <span class="kpi-label">Largest Single Compromise</span>
+              <span class="kpi-icon">${CB.ICONS.activity}</span>
+            </div>
+            <div class="kpi-value">${CB.formatCompact(top.Records)}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-meta cyan">${CB.formatNumber(top.Records)} RECORDS</span>
+            </div>
+          </div>
+
+          <div class="kpi-card fade-up" style="animation-delay:0.1s;">
+            <div class="kpi-top">
+              <span class="kpi-label">Top 10 Combined Impact</span>
+              <span class="kpi-icon" style="color:var(--accent-green);">${CB.ICONS.database}</span>
+            </div>
+            <div class="kpi-value">${CB.formatCompact(data.total_records_top10)}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-meta positive">${CB.formatNumber(data.total_records_top10)} RECORDS</span>
+            </div>
+          </div>
+        `;
+
+        // Top 3 Podium
+        const top3 = leaderboardData.slice(0, 3);
+        document.getElementById("podium-grid").innerHTML = top3
+          .map(
+            (b) => `
+            <article class="podium-card rank-${b.rank} fade-up">
+              <div class="podium-top">
+                <span class="podium-rank">RANK #0${b.rank}</span>
+                ${CB.severityBadge(b.Records)}
+              </div>
+              <div class="podium-entity">${CB.escapeHtml(b.Entity)}</div>
+              <div class="podium-records">${CB.formatCompact(b.Records)}</div>
+              <div class="hbar-track">
+                <div class="hbar-fill ${b.rank === 1 ? "danger" : ""}" style="width:${((b.Records / maxTopRecords) * 100).toFixed(1)}%;"></div>
+              </div>
+              <div class="podium-meta">
+                <span class="tag">${CB.escapeHtml(b.Year)}</span>
+                <span class="tag">${CB.escapeHtml(b.Industry)}</span>
+                <span class="tag">${CB.escapeHtml(b.Method)}</span>
+              </div>
+            </article>
+          `
+          )
+          .join("");
+
+        renderTable();
+      } catch (err) {
+        errBox.innerHTML = CB.stateError(err.message, "loadLeaderboard");
+      }
+    }
+
+    function renderTable() {
+      const ind = indSel.value;
+      const met = metSel.value;
+      const sort = sortSel.value;
+
+      let rows = leaderboardData.filter((b) => {
+        if (ind !== "All" && b.Industry !== ind) return false;
+        if (met !== "All" && b.Method !== met) return false;
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        if (sort === "rank-asc") return a.rank - b.rank;
+        if (sort === "records-asc") return Number(a.Records) - Number(b.Records);
+        if (sort === "year-desc") return Number(b.Year) - Number(a.Year);
+        if (sort === "year-asc") return Number(a.Year) - Number(b.Year);
+        return String(a.Entity).localeCompare(String(b.Entity));
+      });
+
+      document.getElementById("table-count-sub").textContent =
+        `Showing ${rows.length} of ${leaderboardData.length} ranked incidents`;
+
+      const wrap = document.getElementById("leaderboard-table-wrap");
+      if (!rows.length) {
+        wrap.innerHTML = CB.stateEmpty(
+          "No Ranked Incidents Match Filters",
+          "Reset the industry or attack method filters to restore the full Top 10 leaderboard."
+        );
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Organization</th>
+              <th>Year</th>
+              <th>Industry</th>
+              <th>Attack Vector</th>
+              <th>Severity</th>
+              <th>Records Leaked</th>
+              <th class="scale-cell">Relative Scale</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map((b) => {
+                const topCls = b.rank <= 3 ? `row-top${b.rank}` : "";
+                const pct = Math.max(4, (Number(b.Records) / maxTopRecords) * 100);
+                return `
+                  <tr class="${topCls}">
+                    <td class="rank-num">#${String(b.rank).padStart(2, "0")}</td>
+                    <td style="font-weight:600;">
+                      <a href="search.html?q=${encodeURIComponent(b.Entity)}" style="color:var(--text-primary);">
+                        ${CB.escapeHtml(b.Entity)}
+                      </a>
+                    </td>
+                    <td class="mono">${CB.escapeHtml(b.Year)}</td>
+                    <td><span class="tag">${CB.escapeHtml(b.Industry)}</span></td>
+                    <td style="text-transform:capitalize;color:var(--text-secondary);">${CB.escapeHtml(b.Method)}</td>
+                    <td>${CB.severityBadge(b.Records)}</td>
+                    <td class="mono" style="font-weight:700;color:var(--accent-cyan);">${CB.formatNumber(b.Records)}</td>
+                    <td class="scale-cell">
+                      <div class="hbar-track">
+                        <div class="hbar-fill ${b.rank === 1 ? "danger" : ""}" style="width:${pct.toFixed(1)}%;"></div>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    [indSel, metSel, sortSel].forEach((el) => el.addEventListener("change", renderTable));
+    document.getElementById("lb-reset-btn").addEventListener("click", () => {
+      indSel.value = "All";
+      metSel.value = "All";
+      sortSel.value = "rank-asc";
+      renderTable();
+    });
+
+    loadLeaderboard();
+  </script>
 </body>
 </html>

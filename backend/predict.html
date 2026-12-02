@@ -2,102 +2,462 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Predict Severity</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Severity Predictor — CyberBreach Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .predict-workspace {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .year-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .year-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .year-chip:hover, .year-chip.active {
+      border-color: var(--accent-cyan-border);
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-dim);
+    }
+    .model-specs {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .spec-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+    .result-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 28px;
+      padding: 24px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      margin-bottom: 20px;
+    }
+    .result-hero.large {
+      border-color: var(--danger-border);
+      background: linear-gradient(135deg, rgba(255, 83, 100, 0.1), var(--bg-secondary) 65%);
+    }
+    .result-hero.small {
+      border-color: var(--accent-green-border);
+      background: linear-gradient(135deg, rgba(183, 243, 74, 0.08), var(--bg-secondary) 65%);
+    }
+    .gauge-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+    }
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .gauge-pct {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .gauge-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+    .result-copy {
+      flex: 1;
+      min-width: 220px;
+    }
+    .result-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 10px 0 8px;
+    }
+    .result-summary {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .context-stat {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .context-stat .lbl {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .context-stat .val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+    @media (max-width: 960px) {
+      .predict-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .context-grid {
+        grid-template-columns: 1fr;
+      }
+      .result-hero {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<nav>
-  <span class="logo">🔐 CyberBreach Analytics</span>
-  <a href="index.html">Overview</a>
-  <a href="trends.html">Trends</a>
-  <a href="predict.html" class="active">Predict Severity</a>
-  <a href="search.html">🔍 Search</a>
-  <a href="compare.html">⚖️ Compare</a>
-  <a href="leaderboard.html">🏆 Breach Ranking</a>
-</nav>
+  <div id="navbar-root"></div>
 
-<div class="container">
-  <h1>Predict Breach Severity</h1>
-  <p class="subtitle">Enter organisation details to predict if a breach will be Large or Small</p>
-
-  <div class="card">
-    <div class="form-grid">
-      <div class="form-group">
-        <label>Industry</label>
-        <select id="industry"></select>
+  <main class="container">
+    <div class="page-header fade-up">
+      <div>
+        <div class="eyebrow">Predictive ML Engine</div>
+        <h1 class="page-title">AI Risk Assessment</h1>
+        <p class="page-subtitle">Configure target sector, intrusion vector, and timeline to estimate whether a breach escalates above 1M exposed records.</p>
       </div>
-      <div class="form-group">
-        <label>Attack Method</label>
-        <select id="method"></select>
-      </div>
-      <div class="form-group">
-        <label>Year</label>
-        <input type="number" id="year" value="2023" min="2004" max="2025">
+      <div class="page-meta-chip">
+        <span class="status-dot"></span>
+        <span>RANDOM FOREST &middot; 100 TREES</span>
       </div>
     </div>
 
-    <button class="btn" onclick="predict()">🔮 Predict Now</button>
-    <div class="loading" id="loading">Analysing...</div>
+    <div id="predict-error"></div>
 
-    <div class="result-box" id="result"></div>
-  </div>
-</div>
+    <div class="predict-workspace">
+      <!-- Left: Configuration Form -->
+      <section class="card fade-up">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Scenario Parameters</h2>
+            <p class="card-subtitle">Select organization profile and attack vector</p>
+          </div>
+        </div>
 
-<script>
-const API = "https://cyberbreach-analytics.onrender.com";
+        <form id="predict-form" class="form-stack">
+          <div class="field-group">
+            <label class="field-label" for="industry">Target Industry</label>
+            <select class="select" id="industry" required>
+              <option value="">Loading sectors...</option>
+            </select>
+          </div>
 
-async function loadOptions() {
-  const res  = await fetch(`${API}/trends`);
-  const data = await res.json();
+          <div class="field-group">
+            <label class="field-label" for="method">Attack Method</label>
+            <select class="select" id="method" required>
+              <option value="">Loading methods...</option>
+            </select>
+          </div>
 
-  const indSel = document.getElementById("industry");
-  const metSel = document.getElementById("method");
+          <div class="field-group">
+            <label class="field-label" for="year">Incident Year (2004&ndash;2025)</label>
+            <input class="input mono" type="number" id="year" value="2023" min="2004" max="2025" required>
+            <div class="year-presets">
+              <button type="button" class="year-chip" data-year="2021">2021</button>
+              <button type="button" class="year-chip active" data-year="2023">2023</button>
+              <button type="button" class="year-chip" data-year="2024">2024</button>
+              <button type="button" class="year-chip" data-year="2025">2025</button>
+            </div>
+          </div>
 
-  data.industries.forEach(i => {
-    indSel.innerHTML += `<option>${i}</option>`;
-  });
-  data.methods.forEach(m => {
-    metSel.innerHTML += `<option>${m}</option>`;
-  });
-}
+          <button class="btn btn-primary btn-full" type="submit" id="predict-btn">
+            ${CB.ICONS.predict}
+            <span>Run Severity Assessment</span>
+          </button>
+        </form>
 
-async function predict() {
-  const industry = document.getElementById("industry").value;
-  const method   = document.getElementById("method").value;
-  const year     = parseInt(document.getElementById("year").value);
+        <div class="model-specs">
+          <div class="spec-box">
+            <div class="spec-label">Large Threshold</div>
+            <div class="spec-val">&gt; 1,000,000 rec.</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-label">Small Threshold</div>
+            <div class="spec-val">&le; 1,000,000 rec.</div>
+          </div>
+        </div>
+      </section>
 
-  document.getElementById("loading").style.display = "block";
-  document.getElementById("result").style.display  = "none";
+      <!-- Right: AI Risk Assessment Result Panel -->
+      <section class="card fade-up" id="assessment-panel">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Risk Assessment Telemetry</h2>
+            <p class="card-subtitle">Model classification confidence and historical precedent</p>
+          </div>
+          <span class="tag" id="panel-state-tag">STANDBY</span>
+        </div>
 
-  const res  = await fetch(`${API}/predict`, {
-    method:  "POST",
-    headers: { "Content-Type": "application/json" },
-    body:    JSON.stringify({ industry, method, year })
-  });
-  const data = await res.json();
+        <div id="result-output">
+          <div class="state-box">
+            <div class="state-icon">${CB.ICONS.predict}</div>
+            <div class="state-title">Ready for Risk Inference</div>
+            <div class="state-desc">
+              Select an industry, attack vector, and target year on the left, then run the assessment to inspect severity probability and matching historical incidents.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 
-  document.getElementById("loading").style.display = "none";
+  <div id="footer-root"></div>
 
-  const box = document.getElementById("result");
-  box.style.display = "block";
+  <script src="components.js"></script>
+  <script>
+    CB.renderNav("predict");
+    CB.renderFooter();
 
-  if (data.severity === "Large") {
-    box.className = "result-box result-large";
-    box.innerHTML = `🚨 LARGE BREACH predicted — ${data.confidence}% confidence<br>
-      <span style="font-size:13px;opacity:0.8;font-weight:400">
-        ${industry} industry | ${method} | Year ${year}
-      </span>`;
-  } else {
-    box.className = "result-box result-small";
-    box.innerHTML = `✅ SMALL BREACH predicted — ${data.confidence}% confidence<br>
-      <span style="font-size:13px;opacity:0.8;font-weight:400">
-        ${industry} industry | ${method} | Year ${year}
-      </span>`;
-  }
-}
+    // Fix button icon immediately after DOM render
+    document.getElementById("predict-btn").innerHTML = `${CB.ICONS.predict}<span>Run Severity Assessment</span>`;
 
-loadOptions();
-</script>
+    let historicalBreaches = [];
+
+    async function loadOptions() {
+      const errorBox = document.getElementById("predict-error");
+      errorBox.innerHTML = "";
+      try {
+        const [trends, breaches] = await Promise.all([
+          CB.apiFetch("/trends"),
+          CB.apiFetch("/breaches?industry=All").catch(() => [])
+        ]);
+
+        historicalBreaches = Array.isArray(breaches) ? breaches : [];
+
+        const indSel = document.getElementById("industry");
+        const metSel = document.getElementById("method");
+
+        indSel.innerHTML = (trends.industries || [])
+          .map((i) => `<option value="${CB.escapeHtml(i)}">${CB.escapeHtml(i)}</option>`)
+          .join("");
+
+        metSel.innerHTML = (trends.methods || [])
+          .map((m) => `<option value="${CB.escapeHtml(m)}">${CB.escapeHtml(m)}</option>`)
+          .join("");
+      } catch (err) {
+        errorBox.innerHTML = CB.stateError(err.message, "loadOptions");
+      }
+    }
+
+    // Year preset chips
+    document.querySelectorAll(".year-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".year-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        document.getElementById("year").value = chip.dataset.year;
+      });
+    });
+
+    document.getElementById("year").addEventListener("input", (e) => {
+      document.querySelectorAll(".year-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.year === e.target.value);
+      });
+    });
+
+    document.getElementById("predict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await runPrediction();
+    });
+
+    async function runPrediction() {
+      const industry = document.getElementById("industry").value;
+      const method = document.getElementById("method").value;
+      const year = parseInt(document.getElementById("year").value, 10);
+
+      if (!industry || !method || Number.isNaN(year) || year < 2004 || year > 2025) {
+        document.getElementById("result-output").innerHTML = CB.stateError(
+          "Please select a valid industry, attack method, and year between 2004 and 2025."
+        );
+        return;
+      }
+
+      const btn = document.getElementById("predict-btn");
+      const tag = document.getElementById("panel-state-tag");
+      const output = document.getElementById("result-output");
+
+      btn.disabled = true;
+      tag.textContent = "COMPUTING";
+      output.innerHTML = CB.stateLoading("Running Random Forest severity classification...");
+
+      try {
+        const data = await CB.apiFetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ industry, method, year })
+        });
+
+        const isLarge = data.severity === "Large";
+        const conf = Math.min(100, Math.max(0, Number(data.confidence) || 0));
+        const altConf = Math.max(0, Number((100 - conf).toFixed(1)));
+        const color = isLarge ? "#FF5364" : "#B7F34A";
+
+        // SVG gauge math
+        const r = 56;
+        const circ = 2 * Math.PI * r;
+        const dash = (conf / 100) * circ;
+
+        // Real historical context from dataset
+        const indMatches = historicalBreaches.filter((b) => b.Industry === industry);
+        const exactMatches = indMatches.filter((b) => b.Method === method);
+        const exactLarge = exactMatches.filter((b) => Number(b.Records) > 1_000_000).length;
+        const indLarge = indMatches.filter((b) => Number(b.Records) > 1_000_000).length;
+
+        tag.textContent = isLarge ? "ELEVATED RISK" : "CONTAINED RISK";
+
+        output.innerHTML = `
+          <div class="result-hero ${isLarge ? "large" : "small"} fade-up">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 140 140" width="140" height="140" style="transform:rotate(-90deg);">
+                <circle cx="70" cy="70" r="${r}" fill="none" stroke="rgba(137,152,171,0.14)" stroke-width="11"/>
+                <circle
+                  cx="70" cy="70" r="${r}"
+                  fill="none"
+                  stroke="${color}"
+                  stroke-width="11"
+                  stroke-linecap="round"
+                  stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+                />
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-pct" style="color:${color};">${conf}%</span>
+                <span class="gauge-caption">Confidence</span>
+              </div>
+            </div>
+
+            <div class="result-copy">
+              ${CB.severityBadge(data.severity)}
+              <h3 class="result-title">
+                ${isLarge ? "Large Breach Predicted" : "Small Breach Predicted"}
+              </h3>
+              <p class="result-summary">
+                For <strong style="color:var(--text-primary);">${CB.escapeHtml(data.industry)}</strong> targeted via
+                <strong style="color:var(--text-primary);">${CB.escapeHtml(data.method)}</strong> in
+                <strong class="mono" style="color:var(--accent-cyan);">${CB.escapeHtml(data.year)}</strong>,
+                the model classifies exposure as
+                <strong style="color:${color};">${isLarge ? "Large (> 1M records)" : "Contained (≤ 1M records)"}</strong>
+                with <strong class="mono">${conf}%</strong> confidence.
+              </p>
+            </div>
+          </div>
+
+          <!-- Probability Split -->
+          <div style="margin-bottom:20px;">
+            <div class="hbar-meta" style="margin-bottom:8px;">
+              <span class="field-label">Predicted Class Probability Split</span>
+              <span class="mono" style="font-size:12px;color:var(--text-secondary);">
+                ${isLarge ? `Large ${conf}% / Small ${altConf}%` : `Small ${conf}% / Large ${altConf}%`}
+              </span>
+            </div>
+            <div class="hbar-track" style="height:10px;display:flex;">
+              <div style="width:${isLarge ? conf : altConf}%;background:var(--danger);transition:width 0.7s ease;"></div>
+              <div style="width:${isLarge ? altConf : conf}%;background:var(--accent-green);transition:width 0.7s ease;"></div>
+            </div>
+          </div>
+
+          <!-- Historical Precedent Explanation -->
+          <div>
+            <div class="field-label" style="margin-bottom:4px;">Historical Dataset Precedent</div>
+            <p class="card-subtitle">
+              ${
+                exactMatches.length
+                  ? `Observed ${exactMatches.length} historical ${CB.escapeHtml(industry)} incident(s) using "${CB.escapeHtml(method)}" (${exactLarge} exceeded 1M records).`
+                  : `No exact "${CB.escapeHtml(industry)} + ${CB.escapeHtml(method)}" combination exists in the 2004–2021 dataset; prediction extrapolates from sector (${indMatches.length} incidents) and method patterns.`
+              }
+            </p>
+            <div class="context-grid">
+              <div class="context-stat">
+                <div class="lbl">Sector Incidents</div>
+                <div class="val">${indMatches.length}</div>
+              </div>
+              <div class="context-stat">
+                <div class="lbl">Sector Large Rate</div>
+                <div class="val">${indMatches.length ? `${Math.round((indLarge / indMatches.length) * 100)}%` : "—"}</div>
+              </div>
+              <div class="context-stat">
+                <div class="lbl">Exact Vector Matches</div>
+                <div class="val">${exactMatches.length}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        tag.textContent = "ERROR";
+        output.innerHTML = CB.stateError(err.message, "runPrediction");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadOptions();
+  </script>
 </body>
 </html>
