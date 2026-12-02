@@ -2,85 +2,360 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>CyberBreach Analytics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberBreach Analytics — Threat Intelligence Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .summary-row:hover {
+      border-color: var(--accent-cyan-border);
+      transform: translateX(2px);
+    }
+    .summary-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .summary-entity {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .summary-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .summary-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .summary-records {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    @media (max-width: 560px) {
+      .summary-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .summary-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<nav>
-  <span class="logo">🔐 CyberBreach Analytics</span>
-  <a href="index.html"class="active">Overview</a>
-  <a href="trends.html"class="active">Trends</a>
-  <a href="predict.html"class="active">Predict Severity</a>
-  <a href="search.html"class="active">🔍 Search</a>
-  <a href="compare.html"class="active">⚖️ Compare</a>
-  <a href="leaderboard.html"class="active">🏆 Breach Ranking</a>
-</nav>
+  <div id="navbar-root"></div>
 
-<div class="container">
-Breach Analytics Dashboard</h1>
-  <p class="subtitle">Analyzing data breaches from 2004–2021</p>
+  <!-- Hero Section -->
+  <section class="hero-section fade-up">
+    <div class="hero-frame">
+      <div class="hero-media">
+        <img
+          src="public/images/cyber-globe-hero.jpeg"
+          alt="Global cyber threat intelligence network visualization"
+        >
+      </div>
 
-  <div class="metrics">
-    <div class="metric-card">
-      <div class="label">Total Breaches</div>
-      <div class="value" id="total_breaches">...</div>
-    </div>
-    <div class="metric-card">
-      <div class="label">Total Records Leaked</div>
-      <div class="value" id="total_records">...</div>
-    </div>
-    <div class="metric-card">
-      <div class="label">Most Breached Industry</div>
-      <div class="value" id="most_breached">...</div>
-    </div>
-    <div class="metric-card">
-      <div class="label">Top Attack Method</div>
-      <div class="value" id="top_method">...</div>
-    </div>
-  </div>
+      <div class="hero-content">
+        <div class="eyebrow">Threat Intelligence Platform</div>
+        <h1 class="hero-title">See the threats.<br>Understand the risk.</h1>
+        <p class="hero-desc">
+          Explore historical breaches, uncover attack patterns, and predict cybersecurity risks with data-driven intelligence.
+        </p>
 
-  <div class="card">
-    <h2>Most Breached Industries</h2>
-    <div class="bar-chart" id="industry_chart"></div>
-  </div>
+        <div class="hero-actions">
+          <a href="#analytics" class="btn btn-primary">
+            <span>Explore Analytics</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="predict.html" class="btn btn-secondary">
+            <span>Predict Severity</span>
+          </a>
+        </div>
 
-  <div class="card">
-    <h2>Most Common Attack Methods</h2>
-    <div class="bar-chart" id="method_chart"></div>
-  </div>
-</div>
-
-<script>
-const API = "https://cyberbreach-analytics.onrender.com";
-
-async function loadOverview() {
-  const res  = await fetch(`${API}/overview`);
-  const data = await res.json();
-
-  document.getElementById("total_breaches").textContent = data.total_breaches;
-  document.getElementById("total_records").textContent  = data.total_records;
-  document.getElementById("most_breached").textContent  = data.most_breached;
-  document.getElementById("top_method").textContent     = data.top_attack_method;
-
-  renderBars("industry_chart", data.industry_counts);
-  renderBars("method_chart",   data.method_counts);
-}
-
-function renderBars(containerId, counts) {
-  const container = document.getElementById(containerId);
-  const max = Math.max(...Object.values(counts));
-  container.innerHTML = Object.entries(counts).map(([label, count]) => `
-    <div class="bar-row">
-      <span class="bar-label">${label}</span>
-      <div class="bar-wrap">
-        <div class="bar-fill" style="width:${(count/max*100)}%">${count}</div>
+        <div class="hero-telemetry">
+          <div class="hero-telemetry-item">
+            <span class="hero-telemetry-label">Coverage Window</span>
+            <span class="hero-telemetry-val">2004 &ndash; 2021</span>
+          </div>
+          <div class="hero-telemetry-item">
+            <span class="hero-telemetry-label">ML Risk Engine</span>
+            <span class="hero-telemetry-val">Random Forest</span>
+          </div>
+          <div class="hero-telemetry-item">
+            <span class="hero-telemetry-label">Telemetry Feed</span>
+            <span class="hero-telemetry-val" style="color:var(--accent-green);">Active</span>
+          </div>
+        </div>
       </div>
     </div>
-  `).join("");
-}
+  </section>
 
-loadOverview();
-</script>
+  <!-- Analytics Dashboard -->
+  <main class="container" id="analytics">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Intelligence Overview</div>
+        <h2 class="page-title" style="font-size:clamp(24px,2.8vw,32px);">Executive Threat Summary</h2>
+        <p class="page-subtitle">Real-time synthesis of verified data breaches, targeted sectors, and primary intrusion vectors.</p>
+      </div>
+      <div class="page-meta-chip">
+        <span class="status-dot"></span>
+        <span id="overview-status">SYNCING DATASET</span>
+      </div>
+    </div>
+
+    <div id="dashboard-error"></div>
+
+    <!-- 4 KPI Stat Cards -->
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+      <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+      <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+      <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+    </section>
+
+    <!-- Asymmetric Bento Grid -->
+    <section class="bento-grid">
+      <!-- Historical Breach Trends (Wide) -->
+      <article class="card card-interactive bento-span-8">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Historical Breach Trajectory</h3>
+            <p class="card-subtitle" id="trend-caption">Annual verified incident frequency across all sectors</p>
+          </div>
+          <a href="trends.html" class="card-link">
+            <span>Threat Landscape</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+        <div id="overview-trend-chart">
+          <div class="skeleton" style="height:270px;"></div>
+        </div>
+      </article>
+
+      <!-- Attack Method Distribution (Side) -->
+      <article class="card card-interactive bento-span-4">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Attack Vectors</h3>
+            <p class="card-subtitle">Top intrusion methods</p>
+          </div>
+          <a href="predict.html" class="card-link">
+            <span>Model</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+        <div id="overview-method-chart">
+          <div class="skeleton" style="height:270px;"></div>
+        </div>
+      </article>
+
+      <!-- Industry Distribution -->
+      <article class="card card-interactive bento-span-6">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Industry Exposure Distribution</h3>
+            <p class="card-subtitle">Breach concentration by organization sector</p>
+          </div>
+          <a href="compare.html" class="card-link">
+            <span>Compare Sectors</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+        <div id="overview-industry-chart">
+          <div class="skeleton" style="height:240px;"></div>
+        </div>
+      </article>
+
+      <!-- Relevant Breach Summaries -->
+      <article class="card card-interactive bento-span-6">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">High-Impact Breach Summaries</h3>
+            <p class="card-subtitle">Largest verified compromises by exposed records</p>
+          </div>
+          <a href="leaderboard.html" class="card-link">
+            <span>Full Ranking</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+        <div id="overview-top-breaches">
+          <div class="skeleton" style="height:240px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="components.js"></script>
+  <script>
+    CB.renderNav("overview");
+    CB.renderFooter();
+
+    async function loadOverviewDashboard() {
+      const errorBox = document.getElementById("dashboard-error");
+      errorBox.innerHTML = "";
+      document.getElementById("overview-status").textContent = "SYNCING DATASET";
+
+      try {
+        const [overview, trends, leaderboard] = await Promise.all([
+          CB.apiFetch("/overview"),
+          CB.apiFetch("/trends"),
+          CB.apiFetch("/leaderboard")
+        ]);
+
+        document.getElementById("overview-status").textContent = `${overview.total_breaches} RECORDS VERIFIED`;
+
+        // Prepare KPI data & sparklines
+        const yearLabels = Object.keys(trends.yearly_counts).sort((a, b) => Number(a) - Number(b));
+        const yearValues = yearLabels.map((y) => trends.yearly_counts[y]);
+        const indEntries = Object.entries(overview.industry_counts);
+        const metEntries = Object.entries(overview.method_counts);
+        const recValues = Object.values(trends.records_by_industry);
+
+        const topIndCount = overview.industry_counts[overview.most_breached] || 0;
+        const topIndShare = ((topIndCount / overview.total_breaches) * 100).toFixed(1);
+        const topMetCount = overview.method_counts[overview.top_attack_method] || 0;
+        const topMetShare = ((topMetCount / overview.total_breaches) * 100).toFixed(1);
+
+        // Render 4 KPI Cards
+        document.getElementById("kpi-grid").innerHTML = `
+          <div class="kpi-card fade-up">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Breaches</span>
+              <span class="kpi-icon">${CB.ICONS.database}</span>
+            </div>
+            <div class="kpi-value">${CB.formatNumber(overview.total_breaches)}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-meta cyan">${yearLabels[0]}&ndash;${yearLabels[yearLabels.length - 1]} TIMELINE</span>
+              ${CB.Charts.sparkline(yearValues, "#00D4FF")}
+            </div>
+          </div>
+
+          <div class="kpi-card fade-up" style="animation-delay:0.05s;">
+            <div class="kpi-top">
+              <span class="kpi-label">Records Exposed</span>
+              <span class="kpi-icon" style="color:var(--danger);">${CB.ICONS.activity}</span>
+            </div>
+            <div class="kpi-value">${CB.escapeHtml(overview.total_records)}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-meta danger">CUMULATIVE COMPROMISE</span>
+              ${CB.Charts.sparkline(recValues, "#FF5364")}
+            </div>
+          </div>
+
+          <div class="kpi-card fade-up" style="animation-delay:0.1s;">
+            <div class="kpi-top">
+              <span class="kpi-label">Most Targeted Industry</span>
+              <span class="kpi-icon" style="color:var(--accent-green);">${CB.ICONS.target}</span>
+            </div>
+            <div class="kpi-value" style="font-size:clamp(22px,2vw,26px);">${CB.escapeHtml(overview.most_breached)}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-meta positive">${topIndCount} INCIDENTS (${topIndShare}%)</span>
+              ${CB.Charts.sparkline(indEntries.map(([, v]) => v), "#B7F34A")}
+            </div>
+          </div>
+
+          <div class="kpi-card fade-up" style="animation-delay:0.15s;">
+            <div class="kpi-top">
+              <span class="kpi-label">Most Common Attack</span>
+              <span class="kpi-icon" style="color:var(--warning);">${CB.ICONS.zap}</span>
+            </div>
+            <div class="kpi-value" style="font-size:clamp(20px,1.9vw,25px);text-transform:capitalize;">${CB.escapeHtml(overview.top_attack_method)}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-meta">${topMetCount} INCIDENTS (${topMetShare}%)</span>
+              ${CB.Charts.sparkline(metEntries.map(([, v]) => v), "#FFB84D")}
+            </div>
+          </div>
+        `;
+
+        // Peak year caption
+        const peakIdx = yearValues.indexOf(Math.max(...yearValues));
+        document.getElementById("trend-caption").textContent =
+          `Peak incident activity recorded in ${yearLabels[peakIdx]} (${yearValues[peakIdx]} breaches)`;
+
+        // Render Historical Trends Area Chart
+        CB.Charts.areaLine(
+          document.getElementById("overview-trend-chart"),
+          yearLabels,
+          [{ name: "Breaches", values: yearValues, color: "#00D4FF" }],
+          { height: 270 }
+        );
+
+        // Render Attack Method Donut
+        CB.Charts.donut(
+          document.getElementById("overview-method-chart"),
+          metEntries,
+          { centerLabel: "Top Vectors" }
+        );
+
+        // Render Industry Distribution Bars
+        CB.Charts.horizontalBars(
+          document.getElementById("overview-industry-chart"),
+          indEntries,
+          { tone: "cyan" }
+        );
+
+        // Render Top 5 Breach Summaries
+        const top5 = (leaderboard.leaderboard || []).slice(0, 5);
+        document.getElementById("overview-top-breaches").innerHTML = `
+          <div class="summary-list">
+            ${top5
+              .map(
+                (b) => `
+                <a href="search.html?q=${encodeURIComponent(b.Entity)}" class="summary-row">
+                  <div class="summary-left">
+                    <span class="summary-entity">#${b.rank} &middot; ${CB.escapeHtml(b.Entity)}</span>
+                    <span class="summary-meta">${CB.escapeHtml(b.Year)} &middot; ${CB.escapeHtml(b.Industry)} &middot; ${CB.escapeHtml(b.Method)}</span>
+                  </div>
+                  <div class="summary-right">
+                    <span class="summary-records">${CB.formatCompact(b.Records)}</span>
+                    ${CB.severityBadge(b.Records)}
+                  </div>
+                </a>`
+              )
+              .join("")}
+          </div>
+        `;
+      } catch (err) {
+        document.getElementById("overview-status").textContent = "CONNECTION ERROR";
+        errorBox.innerHTML = CB.stateError(err.message, "loadOverviewDashboard");
+      }
+    }
+
+    loadOverviewDashboard();
+  </script>
 </body>
 </html>
