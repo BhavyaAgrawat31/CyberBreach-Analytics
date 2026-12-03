@@ -3,7 +3,7 @@
    ================================================================ */
 
 window.CB = (() => {
-  const API = `http://${window.location.hostname}:8000`;
+   const API = "https://cyberbreach-analytics-api.onrender.com";
   
 
   // Crisp Lucide-style 24x24 outline icons (zero-FOUC, offline-safe)
