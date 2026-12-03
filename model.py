@@ -1,12 +1,15 @@
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
 from sklearn.metrics import classification_report
 import joblib
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
 
 # ── Load clean data ────────────────────────────────────
-df = pd.read_csv(r"C:\Users\admin\Desktop\dark web analytics project\clean_breaches.csv")
+df = pd.read_csv(BASE_DIR / "clean_breaches.csv")
 
 # ── Create target: was this a Large or Small breach? ──
 # Large = more than 1 million records leaked
@@ -18,6 +21,11 @@ print(df["Severity"].value_counts())
 # ── Convert text → numbers (ML only understands numbers) 
 df["Industry_code"] = pd.factorize(df["Industry"])[0]
 df["Method_code"]   = pd.factorize(df["Method"])[0]
+
+print("Industry mapping:", dict(zip(df["Industry"], df["Industry_code"])))
+print("Method mapping:", dict(zip(df["Method"], df["Method_code"])))
+industry_mapping = dict(zip(df["Industry"], df["Industry_code"]))
+method_mapping = dict(zip(df["Method"], df["Method_code"]))
 
 # ── Features and Target ────────────────────────────────
 # Fix Year column — "2018-2019" → 2018 (take just the first year)
@@ -37,6 +45,19 @@ print(f"\nTraining on {len(X_train)} rows, testing on {len(X_test)} rows")
 # ── Train the model ────────────────────────────────────
 model = RandomForestClassifier(n_estimators=100, random_state=42)
 model.fit(X_train, y_train)
+
+joblib.dump({
+    "model": model,
+    "industry_mapping": industry_mapping,
+    "method_mapping": method_mapping
+}, BASE_DIR / "business_risk_model.pkl")
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+scores = cross_val_score(model, X, y, cv=cv, scoring="accuracy")
+
+print("Cross-validation scores:", scores)
+print("Average CV accuracy:", scores.mean())
 
 # ── Test it ────────────────────────────────────────────
 y_pred = model.predict(X_test)
@@ -63,12 +84,12 @@ for bar in bars:
 plt.title("Which Factor Predicts Breach Severity Most?")
 plt.ylabel("Importance Score")
 plt.tight_layout()
-plt.savefig(r"C:\Users\admin\Desktop\dark web analytics project\chart5_feature_importance.png")
+joblib.dump(model, BASE_DIR / "model.pkl")
 plt.show()
 print("✅ Feature importance chart saved!")
 
 # ── Save the trained model ─────────────────────────────
-joblib.dump(model, r"C:\Users\admin\Desktop\dark web analytics project\model.pkl")
+joblib.dump(model, BASE_DIR / "model.pkl")
 print("✅ Model saved as model.pkl!")
 
 # ── Try a prediction manually ─────────────────────────

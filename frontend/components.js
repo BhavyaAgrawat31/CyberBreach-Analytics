@@ -3,7 +3,8 @@
    ================================================================ */
 
 window.CB = (() => {
-  const API = "https://cyberbreach-analytics.onrender.com";
+  const API = `http://${window.location.hostname}:8000`;
+  
 
   // Crisp Lucide-style 24x24 outline icons (zero-FOUC, offline-safe)
   const ICONS = {
@@ -28,6 +29,7 @@ window.CB = (() => {
     { id: "overview", href: "index.html", label: "Overview", icon: ICONS.overview },
     { id: "trends", href: "trends.html", label: "Trends", icon: ICONS.trends },
     { id: "predict", href: "predict.html", label: "Predict Severity", icon: ICONS.predict },
+    { id: "advisor", href: "business_advisor.html", label: "Business Risk Advisor", icon: ICONS.shield },
     { id: "search", href: "search.html", label: "Search", icon: ICONS.search },
     { id: "compare", href: "compare.html", label: "Compare", icon: ICONS.compare },
     { id: "leaderboard", href: "leaderboard.html", label: "Breach Ranking", icon: ICONS.leaderboard },

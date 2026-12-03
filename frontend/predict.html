@@ -279,6 +279,7 @@
 
     // Fix button icon immediately after DOM render
     document.getElementById("predict-btn").innerHTML = `${CB.ICONS.predict}<span>Run Severity Assessment</span>`;
+    document.querySelector(".state-icon").innerHTML = CB.ICONS.predict;
 
     let historicalBreaches = [];
 

@@ -144,3 +144,9 @@ plt.tight_layout()
 plt.savefig(r"C:\Users\admin\Desktop\dark web analytics project\chart4_records.png")
 plt.show()
 print("✅ Chart 4 done — all charts complete!")
+
+import pandas as pd
+
+df = pd.read_csv("clean_breaches.csv")
+
+print("Dataset loaded successfully!")

@@ -4,6 +4,13 @@ from pydantic import BaseModel
 import pandas as pd
 import joblib
 import os
+import sys
+
+# Add project root to Python path
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, PROJECT_ROOT)
+
+from business_risk_advisor.advisor import generate_business_assessment
 
 app = FastAPI(title="CyberBreach Analytics API")
 
@@ -219,3 +226,39 @@ def get_leaderboard():
         "leaderboard": records,
         "total_records_top10": int(top10["Records"].sum())
     }
+
+
+# ================================================================
+# ENDPOINT 9: POST /business-assessment
+# Generates a complete business security assessment
+# ================================================================
+
+class BusinessAssessmentRequest(BaseModel):
+    industry: str
+    business_size: str
+    data_stored: list[str]
+    budget: str
+
+
+@app.post("/business-assessment")
+def business_assessment(req: BusinessAssessmentRequest):
+
+    # Validate industry
+    available_industries = df["Industry"].dropna().unique().tolist()
+
+    if req.industry not in available_industries:
+        from fastapi import HTTPException
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid industry selected."
+        )
+
+    # Generate complete assessment
+    result = generate_business_assessment(
+        industry=req.industry,
+        business_size=req.business_size,
+        data_stored=req.data_stored,
+        budget=req.budget
+    )
+
+    return result

@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Risk Advisor — CyberBreach Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .advisor-wrap { max-width:1200px; margin:40px auto; padding:0 24px; }
+    .advisor-heading { margin-bottom:28px; }
+    .advisor-heading h1 { font-family:var(--font-display); font-size:clamp(28px,4vw,42px); margin:8px 0; }
+    .advisor-heading p { color:var(--text-secondary); max-width:720px; line-height:1.7; }
+    .advisor-grid { display:grid; grid-template-columns:360px 1fr; gap:22px; align-items:start; }
+    .advisor-panel { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; padding:24px; }
+    .advisor-panel h2 { font-size:18px; margin:0 0 20px; }
+    .advisor-field { margin-bottom:18px; }
+    .advisor-field label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; }
+    .advisor-field select { width:100%; padding:12px; border:1px solid var(--border-subtle); border-radius:7px; background:var(--bg-secondary); color:var(--text-primary); }
+    .advisor-checks { display:grid; gap:10px; }
+    .advisor-checks label { display:flex; gap:9px; align-items:center; font-weight:400; margin:0; }
+    .advisor-checks input { accent-color:var(--accent-green); }
+    .advisor-submit { width:100%; margin-top:8px; cursor:pointer; }
+    .advisor-placeholder { text-align:center; padding:55px 20px; color:var(--text-secondary); }
+    .advisor-placeholder .big-icon { font-size:38px; margin-bottom:12px; }
+    .advisor-results { display:none; }
+    .advisor-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+    .advisor-stat { background:var(--bg-secondary); border:1px solid var(--border-subtle); border-radius:9px; padding:16px; }
+    .advisor-stat small { color:var(--text-secondary); display:block; margin-bottom:8px; }
+    .advisor-stat strong { font-size:22px; font-family:var(--font-mono); }
+    .advisor-section { margin-top:22px; }
+    .advisor-section h2 { font-size:19px; margin-bottom:14px; }
+    .advisor-section h3 { font-size:15px; margin:0 0 8px; }
+    .advisor-card { background:var(--bg-secondary); border:1px solid var(--border-subtle); border-radius:9px; padding:16px; margin-bottom:11px; }
+    .advisor-card p { color:var(--text-secondary); line-height:1.6; margin:7px 0 0; font-size:13px; }
+    .advisor-tag { display:inline-block; font-size:11px; padding:4px 8px; border-radius:20px; background:rgba(34,197,94,.12); color:var(--accent-green); margin-bottom:9px; }
+    .advisor-tag.medium { background:rgba(234,179,8,.12); color:#d6a62b; }
+    .advisor-bar-row { margin:13px 0; }
+    .advisor-bar-label { display:flex; justify-content:space-between; gap:12px; font-size:13px; margin-bottom:6px; }
+    .advisor-bar { height:8px; background:var(--bg-secondary); border-radius:8px; overflow:hidden; }
+    .advisor-bar span { display:block; height:100%; background:var(--accent-green); border-radius:8px; }
+    .advisor-action-list { padding-left:20px; color:var(--text-secondary); line-height:1.9; font-size:13px; }
+    .advisor-error { color:#ef7777; margin-top:12px; font-size:13px; }
+    @media(max-width:850px) {
+      .advisor-grid { grid-template-columns:1fr; }
+      .advisor-stats { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="advisor-wrap">
+    <header class="advisor-heading">
+      <div class="eyebrow">BUSINESS SECURITY INTELLIGENCE</div>
+      <h1>Business Risk Advisor</h1>
+      <p>Assess your business profile, explore historical breach patterns in your industry, and receive practical cybersecurity recommendations and an action plan.</p>
+    </header>
+
+    <div class="advisor-grid">
+      <section class="advisor-panel">
+        <h2>Business Profile</h2>
+        <form id="advisor-form">
+          <div class="advisor-field">
+            <label for="industry">Industry</label>
+            <select id="industry" required>
+              <option value="">Select industry</option>
+              <option>Healthcare</option>
+              <option>Technology</option>
+              <option>Other</option>
+              <option>Retail</option>
+              <option>Finance</option>
+              <option>Government</option>
+              <option>Education</option>
+              <option>Media</option>
+            </select>
+          </div>
+
+          <div class="advisor-field">
+            <label for="business-size">Business size</label>
+            <select id="business-size" required>
+              <option value="">Select business size</option>
+              <option>Small startup</option>
+              <option>Small business</option>
+              <option>Medium business</option>
+              <option>Large enterprise</option>
+            </select>
+          </div>
+
+          <div class="advisor-field">
+            <label>Type of data stored</label>
+            <div class="advisor-checks">
+                <label><input type="checkbox" name="data" value="Customer personal information"> Customer personal information</label>
+                <label><input type="checkbox" name="data" value="Payment information"> Payment information</label>
+                <label><input type="checkbox" name="data" value="Employee information"> Employee information</label>
+                <label><input type="checkbox" name="data" value="Login credentials and account data"> Login credentials and account data</label>
+                <label><input type="checkbox" name="data" value="Business and financial records"> Business and financial records</label>
+                <label><input type="checkbox" name="data" value="Health or medical records"> Health or medical records</label>
+                <label><input type="checkbox" name="data" value="Intellectual property"> Intellectual property</label>
+            </div>
+        </div>
+
+          <div class="advisor-field">
+            <label for="budget">Cybersecurity budget</label>
+            <select id="budget" required>
+              <option value="">Select budget</option>
+              <option>Limited</option>
+              <option>Moderate</option>
+              <option>High</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary advisor-submit" id="advisor-submit" type="submit">
+            Generate Business Assessment
+          </button>
+          <div id="advisor-error" class="advisor-error"></div>
+        </form>
+      </section>
+
+      <section class="advisor-panel">
+        <div id="advisor-placeholder" class="advisor-placeholder">
+          <div class="big-icon">🛡️</div>
+          <h2>Your Business Assessment</h2>
+          <p>Complete your business profile and generate an assessment to see historical insights, security concerns, recommendations and an action plan.</p>
+        </div>
+
+        <div id="advisor-results" class="advisor-results">
+          <h2>Assessment Results</h2>
+          <div id="business-summary"></div>
+
+          <section class="advisor-section">
+            <h2>Historical Industry Insights</h2>
+            <div id="historical-stats" class="advisor-stats"></div>
+            <div id="method-chart"></div>
+            <p style="font-size:11px;color:var(--text-secondary);line-height:1.5;">
+              Historical percentages describe the recorded breach dataset. They are not the probability that your business will experience a breach.
+            </p>
+          </section>
+
+          <section class="advisor-section">
+            <h2>Historical Security Concerns</h2>
+            <div id="security-concerns"></div>
+          </section>
+
+          <section class="advisor-section">
+            <h2>Security Recommendations</h2>
+            <div id="recommendations"></div>
+          </section>
+
+          <section class="advisor-section">
+            <h2>Recommended Action Plan</h2>
+            <div id="action-plan"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="components.js"></script>
+  <script>
+    CB.renderNav("advisor");
+    CB.renderFooter();
+
+    const form = document.getElementById("advisor-form");
+    const submitBtn = document.getElementById("advisor-submit");
+
+    function escapeText(value) {
+      const div = document.createElement("div");
+      div.textContent = String(value ?? "");
+      return div.innerHTML;
+    }
+
+    function stat(label, value) {
+      return `<div class="advisor-stat"><small>${label}</small><strong>${Number(value).toLocaleString()}</strong></div>`;
+    }
+
+    function renderAssessment(data) {
+      const history = data.historical_insights || {};
+      document.getElementById("advisor-placeholder").style.display = "none";
+      document.getElementById("advisor-results").style.display = "block";
+
+      document.getElementById("business-summary").innerHTML = `
+        <div class="advisor-card">
+          <h3>${escapeText(data.business_profile.industry)} · ${escapeText(data.business_profile.business_size)}</h3>
+          <p>Data stored: ${escapeText((data.business_profile.data_stored || []).join(", ") || "Not specified")}</p>
+          <p>Cybersecurity budget: ${escapeText(data.business_profile.budget)}</p>
+        </div>`;
+
+      if (history.message) {
+        document.getElementById("historical-stats").innerHTML =
+          `<div class="advisor-card">${escapeText(history.message)}</div>`;
+        document.getElementById("method-chart").innerHTML = "";
+      } else {
+        document.getElementById("historical-stats").innerHTML =
+          stat("Historical breaches", history.total_breaches) +
+          stat("Records exposed", history.total_records_exposed) +
+          stat("Average records exposed", history.average_records_exposed);
+
+        const percentages = history.method_percentages || {};
+        const counts = history.common_methods || {};
+        const methodLabels = {
+        hacked: "Hacking",
+        insidejob: "Insider threat",
+        loststolencomputer: "Lost or stolen computer",
+        loststolenmedia: "Lost or stolen media",
+        poorsecurity: "Poor security",
+        "poorsecurity/insidejob": "Poor security / insider threat"
+        };
+
+        const entries = Object.entries(percentages).sort((a,b) => b[1]-a[1]);
+
+        document.getElementById("method-chart").innerHTML = entries.map(([method, percent]) => `
+        <div class="advisor-bar-row">
+            <div class="advisor-bar-label">
+            <span>${escapeText(methodLabels[method] || method)}</span>
+            <strong>${percent}% · ${Number(counts[method] || 0).toLocaleString()} breaches</strong>
+            </div>
+            <div class="advisor-bar"><span style="width:${Math.max(0,Math.min(100,Number(percent)))}%"></span></div>
+        </div>`).join("") || "<p>No method breakdown available.</p>";
+            }
+
+        const concerns = data.historical_security_concerns || [];
+        document.getElementById("security-concerns").innerHTML = concerns.length
+            ? concerns.map(item => `
+            <div class="advisor-card">
+                <h3>${escapeText(item.area)}</h3>
+                <p><strong>Finding:</strong> ${escapeText(item.finding)}</p>
+                <p>${escapeText(item.concern)}</p>
+                <p><strong>Suggested action:</strong> ${escapeText(item.suggested_action)}</p>
+            </div>`).join("")
+            : `<div class="advisor-card"><p>No specific historical security concern was flagged by the current rules for this industry.</p></div>`;
+
+      const recommendations = data.recommendations || [];
+      document.getElementById("recommendations").innerHTML = recommendations.length
+        ? recommendations.map(item => `
+          <div class="advisor-card">
+            <span class="advisor-tag ${item.priority === "Medium" ? "medium" : ""}">${escapeText(item.priority)} Priority</span>
+            <h3>${escapeText(item.area)}</h3>
+            <p>${escapeText(item.recommendation)}</p>
+            <p><strong>Reason:</strong> ${escapeText(item.reason)}</p>
+          </div>`).join("")
+        : "<p>No recommendations returned.</p>";
+
+        // Display budget guidance separately
+        if (data.business_profile.budget === "Limited") {
+        document.getElementById("recommendations").innerHTML += `
+            <div class="advisor-card">
+            <h3>Budget Guidance</h3>
+            <p>Prioritize affordable security controls such as MFA, encryption and access restrictions before purchasing expensive security tools.</p>
+            </div>`;
+        }    
+
+      const plan = data.action_plan || {};
+      document.getElementById("action-plan").innerHTML = Object.entries(plan).map(([phase, tasks]) => `
+        <div class="advisor-card">
+          <h3>${escapeText(phase)}</h3>
+          <ul class="advisor-action-list">
+            ${(tasks || []).map(task => `<li>${escapeText(task)}</li>`).join("")}
+          </ul>
+        </div>`).join("");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const selectedData = [...document.querySelectorAll('input[name="data"]:checked')].map(input => input.value);
+
+      const payload = {
+        industry: document.getElementById("industry").value,
+        business_size: document.getElementById("business-size").value,
+        data_stored: selectedData,
+        budget: document.getElementById("budget").value
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Generating Assessment...";
+      document.getElementById("advisor-error").textContent = "";
+
+      try {
+        const response = await fetch(`${CB.API}/business-assessment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.detail || "Unable to generate assessment.");
+        }
+        renderAssessment(result);
+      } catch (error) {
+        document.getElementById("advisor-error").textContent =
+          error.message + " Check that the API server is running and the API address is correct.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Generate Business Assessment";
+      }
+    });
+  </script>
+</body>
+</html>
